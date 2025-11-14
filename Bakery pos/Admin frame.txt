@@ -1,0 +1,121 @@
+package Bakery;
+
+import javax.swing.*;
+
+
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class AdminDashboard extends JFrame implements ActionListener{
+
+	JButton b1, b2, b3, b4, b5, b6;
+	JLabel jl1;
+	JLabel bg;
+
+	public AdminDashboard() {
+		jl1 = new JLabel("DASHBOARD");		
+		b1 = new JButton("Manage Items");
+		b2 = new JButton("Custom Orders");
+		b3 = new JButton("Sales & Billing");
+		b4 = new JButton("Stock Management");
+		b5 = new JButton("Sales Report");
+		b6 = new JButton("Logout");
+		
+		ImageIcon bgImg = new ImageIcon("C:\\Users\\mdimr\\eclipse-workspace\\GUI_ Project\\assects\\ChatGPT Image Nov 8, 2025, 11_35_53 AM.png"); // update path if needed
+        Image img = bgImg.getImage().getScaledInstance(1700, 900, Image.SCALE_SMOOTH);
+        JLabel bg = new JLabel(new ImageIcon(img));
+        bg.setBounds(0, 0, 1700, 900);
+        
+		
+        jl1.setFont(new Font("Segoe UI", Font.BOLD, 60));
+        jl1.setForeground(new Color(255, 255, 255, 255));
+        jl1.setBounds(60, 40, 380, 80);
+        
+        b1.setFont(new Font("Arial", Font.BOLD, 17));
+        b1.setBackground(new Color(255, 248, 230, 190));
+        
+        b2.setFont(new Font("Arial", Font.BOLD, 17));
+        b3.setFont(new Font("Arial", Font.BOLD, 17));
+        b4.setFont(new Font("Arial", Font.BOLD, 17));
+        b5.setFont(new Font("Arial", Font.BOLD, 17));
+        b6.setFont(new Font("Arial", Font.BOLD, 17));
+      
+        b2.setBackground(new Color(255, 248, 230, 190));
+        b3.setBackground(new Color(255, 248, 230, 190));
+        b4.setBackground(new Color(255, 248, 230, 190));
+        b5.setBackground(new Color(255, 248, 230, 190));
+        b6.setBackground(new Color(255, 248, 230, 190));
+        
+        
+
+
+		setLayout(null);
+		
+		
+		
+		
+
+		 
+
+		jl1.setBounds(700, 40, 400, 60); 
+
+		b1.setBounds(450, 250, 250, 100);  
+		b2.setBounds(750, 250, 250, 100);  
+		b3.setBounds(1050, 250, 250, 100); 
+
+		b4.setBounds(450, 400, 250, 100);  
+		b5.setBounds(750, 400, 250, 100);  
+		b6.setBounds(1050, 400, 250, 100); 
+		
+	 
+        
+		
+
+		add(jl1);
+		add(b1);
+		add(b2);
+		add(b3);
+		add(b4);
+		add(b5);
+		add(b6);
+		add(bg);
+		
+		
+		 b1.addActionListener(this);
+		 b2.addActionListener(this);
+	
+
+	}
+	public void actionPerformed(ActionEvent ae) {
+
+		 if (ae.getSource().equals(b1)) {
+			 itemsManager i = new itemsManager();
+	            i.setTitle("ManageItems");
+	            i.setSize(1700, 900);
+	            i.setVisible(true);
+	            i.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	        }
+		 if (ae.getSource().equals(b2)) {
+			 CustomerOrdersFrame i = new CustomerOrdersFrame();
+	            i.setTitle("CustomerOrdersFrame");
+	            i.setSize(1700, 900);
+	            i.setVisible(true);
+	            i.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	        }
+		
+	}
+
+	public static void main(String[] args) {
+
+		AdminDashboard md = new AdminDashboard();
+		md.setTitle("adminDashboardFrame");
+		md.setSize(1700, 900);
+		md.setVisible(true);
+		md.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+	}
+
+	
+	
+}

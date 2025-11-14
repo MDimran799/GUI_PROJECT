@@ -1,0 +1,293 @@
+package Bakery;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Random;
+import java.io.FileOutputStream;
+
+// iText imports
+import com.itextpdf.text.Document;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.Phrase;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+import com.itextpdf.text.FontFactory;
+import com.itextpdf.text.BaseColor;
+import com.itextpdf.text.Image;
+
+public class CashierDashboard2 extends JFrame implements ActionListener {
+
+    JLabel dateLabel, billIdLabel, totalLabel;
+    JTable billTable;
+    DefaultTableModel tableModel;
+    JButton calcBtn, clearBtn, saveBtn, printBtn;
+    JCheckBox[] items;
+    JTextField[] qtyFields;
+
+    String[] itemNames = {
+            "Chocolate Cake",
+            "Vanilla Cupcake",
+            "Fruit Salad",
+            "Donut",
+            "Bread Loaf",
+            "Muffin",
+            "Red Velvet Slice",
+            "Apple Pie",
+            "Garlic Bread",
+            "Coffee Cup"
+    };
+
+    double[] itemPrices = {300, 120, 80, 60, 50, 70, 150, 180, 100, 90};
+
+    public CashierDashboard2() {
+        setTitle("Sweet Crust Bakery - Cashier Dashboard");
+        setSize(1700, 900);
+        setLayout(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(new Color(255, 245, 230));
+
+        // Header Title
+        JLabel title = new JLabel("🍰 Sweet Crust Bakery - Cashier Dashboard");
+        title.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 34));
+        title.setForeground(new Color(90, 50, 20));
+        title.setBounds(420, 30, 900, 50);
+        add(title);
+
+        // Date and Bill ID
+        LocalDate date = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        JLabel dateTitle = new JLabel("Date:");
+        dateTitle.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
+        dateTitle.setBounds(1150, 40, 60, 30);
+        add(dateTitle);
+
+        dateLabel = new JLabel(date.format(formatter));
+        dateLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 18));
+        dateLabel.setBounds(1220, 40, 120, 30);
+        add(dateLabel);
+
+        JLabel billLabel = new JLabel("Bill ID:");
+        billLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
+        billLabel.setBounds(1350, 40, 70, 30);
+        add(billLabel);
+
+        Random rand = new Random();
+        billIdLabel = new JLabel(String.valueOf(10000 + rand.nextInt(90000)));
+        billIdLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 18));
+        billIdLabel.setBounds(1430, 40, 100, 30);
+        add(billIdLabel);
+
+        // Menu Section
+        JLabel menuLabel = new JLabel("Select Items:");
+        menuLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 26));
+        menuLabel.setForeground(new Color(90, 40, 20));
+        menuLabel.setBounds(100, 120, 200, 40);
+        add(menuLabel);
+
+        items = new JCheckBox[itemNames.length];
+        qtyFields = new JTextField[itemNames.length];
+
+        int y = 180;
+        for (int i = 0; i < itemNames.length; i++) {
+            items[i] = new JCheckBox(itemNames[i] + " (₹" + itemPrices[i] + ")");
+            items[i].setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 20));
+            items[i].setBackground(new Color(255, 245, 230));
+            items[i].setBounds(100, y, 300, 35);
+            add(items[i]);
+
+            qtyFields[i] = new JTextField("0");
+            qtyFields[i].setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 18));
+            qtyFields[i].setHorizontalAlignment(JTextField.CENTER);
+            qtyFields[i].setBounds(420, y, 60, 35);
+            add(qtyFields[i]);
+            y += 45;
+        }
+
+        // Table for Bill Details
+        String[] cols = {"Item Name", "Quantity", "Price (₹)", "Total (₹)"};
+        tableModel = new DefaultTableModel(cols, 0);
+        billTable = new JTable(tableModel);
+        billTable.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 18));
+        billTable.setRowHeight(28);
+        billTable.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
+        billTable.getTableHeader().setBackground(new Color(230, 200, 150));
+
+        JScrollPane sp = new JScrollPane(billTable);
+        sp.setBounds(600, 120, 900, 550);
+        add(sp);
+
+        // Total Label
+        totalLabel = new JLabel("Total: ₹0.00");
+        totalLabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 28));
+        totalLabel.setForeground(new Color(80, 40, 20));
+        totalLabel.setBounds(1150, 700, 400, 60);
+        add(totalLabel);
+
+        // Buttons
+        calcBtn = new JButton("Generate Bill");
+        styleButton(calcBtn, new Color(200, 130, 50), 100, 680, 200, 50);
+        add(calcBtn);
+
+        clearBtn = new JButton("Clear");
+        styleButton(clearBtn, new Color(180, 80, 60), 320, 680, 150, 50);
+        add(clearBtn);
+
+        saveBtn = new JButton("Save to Database");
+        styleButton(saveBtn, new Color(60, 150, 90), 490, 680, 230, 50);
+        add(saveBtn);
+
+        printBtn = new JButton("Print Bill (PDF)");
+        styleButton(printBtn, new Color(90, 110, 200), 740, 680, 230, 50);
+        add(printBtn);
+
+        calcBtn.addActionListener(this);
+        clearBtn.addActionListener(this);
+        saveBtn.addActionListener(this);
+        printBtn.addActionListener(this);
+
+        setVisible(true);
+    }
+
+    private void styleButton(JButton btn, Color bg, int x, int y, int w, int h) {
+        btn.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 20));
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setBounds(x, y, w, h);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent ae) {
+        if (ae.getSource() == calcBtn) {
+            tableModel.setRowCount(0);
+            double total = 0;
+
+            for (int i = 0; i < items.length; i++) {
+                if (items[i].isSelected()) {
+                    try {
+                        int qty = Integer.parseInt(qtyFields[i].getText());
+                        if (qty > 0) {
+                            double amt = qty * itemPrices[i];
+                            total += amt;
+                            tableModel.addRow(new Object[]{itemNames[i], qty, itemPrices[i], amt});
+                        }
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(this, "Invalid quantity for " + itemNames[i]);
+                    }
+                }
+            }
+            totalLabel.setText("Total: ₹" + String.format("%.2f", total));
+        }
+
+        else if (ae.getSource() == clearBtn) {
+            for (int i = 0; i < items.length; i++) {
+                items[i].setSelected(false);
+                qtyFields[i].setText("0");
+            }
+            tableModel.setRowCount(0);
+            totalLabel.setText("Total: ₹0.00");
+        }
+
+        else if (ae.getSource() == saveBtn) {
+            saveToDatabase();
+        }
+
+        else if (ae.getSource() == printBtn) {
+            generatePDF();
+        }
+    }
+
+    private void saveToDatabase() {
+        try {
+            Class.forName("oracle.jdbc.driver.OracleDriver");
+            Connection con = DriverManager.getConnection(
+                    "jdbc:oracle:thin:@localhost:1521:xe", "system", "root");
+
+            String query = "INSERT INTO bakery_orders (bill_id, bill_date, item_name, quantity, price, total_amount) VALUES (?, ?, ?, ?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(query);
+
+            for (int i = 0; i < tableModel.getRowCount(); i++) {
+                ps.setInt(1, Integer.parseInt(billIdLabel.getText()));
+                ps.setString(2, dateLabel.getText());
+                ps.setString(3, tableModel.getValueAt(i, 0).toString());
+                ps.setInt(4, Integer.parseInt(tableModel.getValueAt(i, 1).toString()));
+                ps.setDouble(5, Double.parseDouble(tableModel.getValueAt(i, 2).toString()));
+                ps.setDouble(6, Double.parseDouble(tableModel.getValueAt(i, 3).toString()));
+                ps.addBatch();
+            }
+
+            ps.executeBatch();
+            con.close();
+            JOptionPane.showMessageDialog(this, "✅ Order Saved Successfully!");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "❌ Database Error: " + ex.getMessage());
+        }
+    }
+
+    private void generatePDF() {
+        try {
+            String billId = billIdLabel.getText();
+            String date = dateLabel.getText();
+            String fileName = "Bill_" + billId + "_" + date.replace("-", "_") + ".pdf";
+
+            Document document = new Document();
+            PdfWriter.getInstance(document, new FileOutputStream(fileName));
+            document.open();
+
+            // ✅ Add Bakery Logo at the top
+            String logoPath = "C:\\Users\\mdimr\\eclipse-workspace\\GUI_ Project\\assects\\bakery logo2.png";
+            Image logo = Image.getInstance(logoPath);
+            logo.scaleToFit(80, 80);
+            logo.setAlignment(Image.ALIGN_LEFT);
+            document.add(logo);
+
+            // Title and header
+            com.itextpdf.text.Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22, BaseColor.BLACK);
+            com.itextpdf.text.Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 14, BaseColor.BLACK);
+
+            document.add(new Paragraph("Sweet Crust Bakery", titleFont));
+            document.add(new Paragraph("Cashier Bill Summary\n\n", normalFont));
+            document.add(new Paragraph("Date: " + date + "   |   Bill ID: " + billId));
+            document.add(new Paragraph("--------------------------------------------------"));
+
+            PdfPTable table = new PdfPTable(4);
+            table.addCell("Item Name");
+            table.addCell("Quantity");
+            table.addCell("Price (₹)");
+            table.addCell("Total (₹)");
+
+            double total = 0;
+            for (int i = 0; i < tableModel.getRowCount(); i++) {
+                table.addCell(tableModel.getValueAt(i, 0).toString());
+                table.addCell(tableModel.getValueAt(i, 1).toString());
+                table.addCell(tableModel.getValueAt(i, 2).toString());
+                table.addCell(tableModel.getValueAt(i, 3).toString());
+                total += Double.parseDouble(tableModel.getValueAt(i, 3).toString());
+            }
+
+            document.add(table);
+            document.add(new Paragraph(" "));
+            document.add(new Paragraph("Grand Total: ₹" + String.format("%.2f", total), titleFont));
+            document.add(new Paragraph("--------------------------------------------------"));
+            document.add(new Paragraph("Thank you for visiting Sweet Crust Bakery!", normalFont));
+
+            document.close();
+
+            JOptionPane.showMessageDialog(this, "✅ PDF Bill generated: " + fileName);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "❌ Error while printing: " + e.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        new CashierDashboard2();
+    }
+}
